@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบตรวจสอบการออกโรงเรียน</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:#f5f5f5;color:#222
+}
+header{
+  background:linear-gradient(135deg,#b5121b,#e52b35);
+  color:white;text-align:center;padding:24px
+}
+main{
+  max-width:900px;margin:25px auto;padding:20px
+}
+.card{
+  background:white;padding:22px;border-radius:16px;
+  box-shadow:0 4px 15px #0001;margin-bottom:20px
+}
+video{
+  width:100%;background:#111;border-radius:12px
+}
+button{
+  background:#c8202b;color:white;border:0;
+  padding:12px 18px;border-radius:10px;
+  cursor:pointer;margin:5px
+}
+input{
+  width:100%;padding:12px;margin:10px 0;
+  border:1px solid #ccc;border-radius:10px
+}
+#status{
+  padding:15px;background:#f8e9e9;
+  border-radius:10px;margin-top:15px
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>โรงเรียนจ่าการบุญ</h2>
+<p>ระบบตรวจสอบการออกโรงเรียน</p>
+</header>
+
+<main>
+<div class="card">
+<h3>ตรวจจับใบหน้า (หน้าทดลอง)</h3>
+<video id="video" autoplay playsinline></video>
+<p id="status">ยังไม่ได้เปิดกล้อง</p>
+<button onclick="startCamera()">เปิดกล้อง</button>
+<button onclick="stopCamera()">ปิดกล้อง</button>
+</div>
+
+<div class="card">
+<h3>ทดสอบบันทึกเวลาออก</h3>
+<input id="studentID" placeholder="รหัสนักเรียน">
+<button onclick="record()">บันทึกเวลาออก (ทดสอบ)</button>
+<div id="result"></div>
+</div>
+</main>
+
+<script>
+const API_URL = 'ใส่_URL_WEB_APP';
+const video = document.getElementById('video');
+let stream = null;
+
+async function startCamera(){
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user'},
+      audio:false
+    });
+    video.srcObject = stream;
+    document.getElementById('status').textContent =
+      'เปิดกล้องสำเร็จ';
+  }catch(e){
+    document.getElementById('status').textContent =
+      'ไม่สามารถเปิดกล้องได้';
+  }
+}
+
+function stopCamera(){
+  if(stream){
+    stream.getTracks().forEach(t=>t.stop());
+    stream=null;
+  }
+  video.srcObject=null;
+  document.getElementById('status').textContent =
+    'ปิดกล้องแล้ว';
+}
+
+async function record(){
+  const studentID = document.getElementById('studentID').value.trim();
+
+  if(!studentID){
+    alert('กรุณากรอกรหัสนักเรียน');
+    return;
+  }
+
+  document.getElementById('result').textContent =
+    'ระบบทดลองนี้ยังไม่เปิดใช้งาน API';
+
+  // การส่งข้อมูลจริงควรผ่าน API ที่ได้รับอนุญาต
+}
+</script>
+</body>
+</html>
