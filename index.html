@@ -3,29 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ตรวจสอบการออกเรียนโรงเรียนจ่าการบุญ</title>
+<title>ตรวจสอบการออกโรงเรียนจ่าการบุญ</title>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f1f5f9;color:#1e293b}
-header{
-  background-image:url('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  color: #fff;
-  padding: 50px 22px;
-  text-align: center;
-}
-header h1{margin:0;font-size:25px} header p{margin:7px 0 0;opacity:.9}
+header{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3') center/cover no-repeat,linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:50px 22px;text-align:center}
+header h1{margin:0;font-size:25px}
 .container{max-width:1100px;margin:auto;padding:20px}
-.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
 .menu button{border:0;padding:14px;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;box-shadow:0 2px 8px #00000012}
 .menu button.active{background:#dbeafe;color:#1d4ed8;font-weight:bold}
 .page{display:none}.page.active{display:block}
 .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px #00000012}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:15px}
 .stat{padding:20px;border-radius:15px;background:#eff6ff}.stat h3{margin:0;font-size:15px}.stat strong{display:block;margin-top:8px;font-size:30px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{display:block;font-size:14px;font-weight:bold;margin:8px 0 5px}
@@ -34,25 +26,22 @@ button.primary{border:0;padding:13px 16px;border-radius:10px;background:#2563eb;
 button.success{background:#16a34a}button.danger{background:#dc2626}button.secondary{background:#64748b}
 button:disabled{opacity:.55;cursor:not-allowed}
 video{width:100%;max-width:640px;border-radius:15px;background:#000;display:block;margin:15px auto;transform:scaleX(-1)}
-.camera-box{text-align:center}
+.camera-box{text-align:center}.camera-box .row{justify-content:center}
 .status{text-align:center;padding:14px;border-radius:10px;background:#f8fafc;margin-top:10px;line-height:1.6}
 .status.good{background:#dcfce7;color:#166534}.status.warn{background:#fef3c7;color:#92400e}.status.bad{background:#fee2e2;color:#991b1b}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}th{background:#f8fafc}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:150px}
-.note{font-size:13px;color:#64748b;line-height:1.6}
-@media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}.stats,.form-grid{grid-template-columns:1fr}header h1{font-size:21px}.container{padding:12px}.card{padding:15px}}
+@media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}header h1{font-size:21px}.container{padding:12px}.card{padding:15px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🏫 ตรวจสอบการออกเรียนโรงเรียนจ่าการบุญ</h1>
-</header>
+<header><h1>🏫 ตรวจสอบการออกโรงเรียนจ่าการบุญ</h1></header>
 
 <div class="container">
   <nav class="menu">
-    <button class="active" data-page="home" onclick="showPage('home')">📊 สรุปข้อมูล</button>
-    <button data-page="scan" onclick="showPage('scan')">📷 สแกนออกเรียน</button>
-    <button data-page="report" onclick="showPage('report')">📋 รายงาน</button>
+    <button class="active" data-page="home" onclick="showPage('home')">🏠 หน้าแรก</button>
+    <button data-page="scan" onclick="showPage('scan')">📷 สแกนออกโรงเรียน</button>
+    <button data-page="report" onclick="showPage('report')">📊 รายงาน</button>
   </nav>
 
   <section id="home" class="page active">
@@ -60,8 +49,9 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
       <h2>ภาพรวมระบบ</h2>
       <div class="stats">
         <div class="stat"><h3>นักเรียนทั้งหมด</h3><strong id="totalStudents">0</strong></div>
-        <div class="stat"><h3>มีรายการเข้าเรียนวันนี้</h3><strong id="todayAttendance">0</strong></div>
-        <div class="stat"><h3>รายการเข้าเรียนทั้งหมด</h3><strong id="totalAttendance">0</strong></div>
+        <div class="stat"><h3>เข้าโรงเรียนวันนี้</h3><strong id="todayAttendance">0</strong></div>
+        <div class="stat"><h3>ออกโรงเรียนวันนี้</h3><strong id="todayCheckOut">0</strong></div>
+        <div class="stat"><h3>รายการทั้งหมด</h3><strong id="totalAttendance">0</strong></div>
       </div>
       <button class="primary" onclick="loadDashboard()">รีเฟรชข้อมูล</button>
     </div>
@@ -69,7 +59,7 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 
   <section id="scan" class="page">
     <div class="card">
-      <h2>📷 สแกนออกเรียน</h2>
+      <h2>📷 สแกนออกโรงเรียน</h2>
       <div class="camera-box">
         <video id="scanVideo" autoplay muted playsinline></video>
         <div class="row">
@@ -95,12 +85,10 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
       </div>
     </div>
     <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>รหัสนักเรียน</th><th>ชื่อ</th><th>ระดับชั้น</th><th>ห้อง</th><th>เวลาเข้า</th><th>เวลาออก</th><th>สถานะ</th></tr></thead>
-          <tbody id="reportBody"><tr><td colspan="7">เลือกเงื่อนไขแล้วกดค้นหารายงาน</td></tr></tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>รหัสนักเรียน</th><th>ชื่อ</th><th>ระดับชั้น</th><th>ห้อง</th><th>วันที่</th><th>เวลาเข้า</th><th>เวลาออก</th><th>สถานะ</th></tr></thead>
+        <tbody id="reportBody"><tr><td colspan="8">เลือกเงื่อนไขแล้วกดค้นหารายงาน</td></tr></tbody>
+      </table></div>
     </div>
   </section>
 </div>
@@ -108,20 +96,18 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 <script>
 'use strict';
 
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbxNk_hei64ifZo9sh73LNS_Kii2keX5z-ThIJIFvIX6gAYa0qeiBJQFF8wbK99dLYT6/exec';
+// ต้องเป็น URL ของ Web App ตัวเดียวกันในทั้ง 2 เว็บ = ฐานข้อมูลเดียวกัน
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyrmp_G9tmTzCmK9UqcyIKrrBIt4lTNFcWCW6z3oWtKbxGm1BJlTBxo3ooIrdJ4M68i2w/exec';
+const MODE = 'OUT';            // 'IN' = เข้าโรงเรียน, 'OUT' = ออกโรงเรียน
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
-const MATCH_THRESHOLD = 0.60;
+const MATCH_THRESHOLD = 0.55;
 const CLIENT_SCAN_COOLDOWN_MS = 12000;
 
 let students = [];
 let classOptions = {levels: [], roomsByLevel: {}};
-let scanStream = null;
-let scanRunning = false;
-let scanBusy = false;
-let modelsLoaded = false;
-let modelsPromise = null;
-let lastStudentScan = {};
-let lastReportRows = [];
+let scanStream = null, scanRunning = false, scanBusy = false;
+let modelsLoaded = false, modelsPromise = null;
+let lastStudentScan = {}, lastReportRows = [];
 
 async function api(action, data = {}) {
   const response = await fetch(GAS_URL, {
@@ -131,16 +117,16 @@ async function api(action, data = {}) {
   });
   if (!response.ok) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (' + response.status + ')');
   const result = await response.json();
-  if (result && result.success === false && !['recordAttendance'].includes(action)) {
+  if (result && result.success === false && action !== 'recordAttendance') {
     throw new Error(result.message || 'เกิดข้อผิดพลาดจากระบบ');
   }
   return result;
 }
 
-function setStatus(id, message, type='') {
+function setStatus(id, message, type = '') {
   const el = document.getElementById(id);
   if (!el) return;
-  el.textContent = message;
+  el.textContent = message || '';
   el.className = 'status' + (type ? ' ' + type : '');
 }
 
@@ -149,6 +135,7 @@ function showPage(page) {
   document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'home') loadDashboard();
   if (page === 'report') loadReport();
+  if (typeof onPageShow === 'function') onPageShow(page);
 }
 
 async function loadModels() {
@@ -162,75 +149,72 @@ async function loadModels() {
     ]);
     modelsLoaded = true;
   })();
-  try { await modelsPromise; }
-  catch (e) { modelsPromise = null; throw e; }
+  try { await modelsPromise; } catch (e) { modelsPromise = null; throw e; }
+}
+
+function fillSelect(id, values, placeholder) {
+  const select = document.getElementById(id);
+  if (!select) return;
+  const oldValue = select.value;
+  select.innerHTML = '';
+  [['', placeholder], ...values.map(v => [v, v])].forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = t;
+    select.appendChild(o);
+  });
+  if (values.includes(oldValue)) select.value = oldValue;
 }
 
 async function loadClassOptions() {
   const result = await api('getClassOptions');
   const roomsByLevel = result.roomsByLevel || {};
-  const levelNumber = value => Number((String(value).match(/ป\.\s*(\d+)/) || [])[1] || 999);
-  const roomNumber = value => Number((String(value).match(/^(\d+)/) || [])[1] || 999);
-  const levels = (result.levels || []).slice().sort((a, b) => levelNumber(a) - levelNumber(b));
-  Object.keys(roomsByLevel).forEach(level => {
-    roomsByLevel[level].sort((a, b) => roomNumber(a) - roomNumber(b) || String(a).localeCompare(String(b), 'th'));
+  const levelNo = v => Number((String(v).match(/ป\.\s*(\d+)/) || [])[1] || 999);
+  const roomNo = v => Number((String(v).match(/^(\d+)/) || [])[1] || 999);
+  const levels = (result.levels || []).slice().sort((a, b) => levelNo(a) - levelNo(b));
+  Object.keys(roomsByLevel).forEach(l => {
+    roomsByLevel[l].sort((a, b) => roomNo(a) - roomNo(b) || String(a).localeCompare(String(b), 'th'));
   });
   classOptions = {levels, roomsByLevel};
-  fillSelect('filterClass', classOptions.levels, 'ทุกระดับชั้น', true);
-  updateRoomSelect();
+  fillSelect('filterClass', levels, 'ทุกระดับชั้น');
   updateFilterRoom();
-}
-
-function fillSelect(id, values, placeholder, allowAll=false) {
-  const select = document.getElementById(id);
-  const oldValue = select.value;
-  select.innerHTML = '';
-  const first = document.createElement('option');
-  first.value = '';
-  first.textContent = placeholder;
-  select.appendChild(first);
-  values.forEach(v => {
-    const option = document.createElement('option');
-    option.value = v;
-    option.textContent = v;
-    select.appendChild(option);
-  });
-  if (values.includes(oldValue)) select.value = oldValue;
+  if (typeof onClassOptionsLoaded === 'function') onClassOptionsLoaded();
 }
 
 function updateFilterRoom() {
   const level = document.getElementById('filterClass').value;
-  const rooms = level ? (classOptions.roomsByLevel[level] || []) :
-    [...new Set(Object.values(classOptions.roomsByLevel).flat())].sort((a,b)=>a.localeCompare(b,'th'));
-  fillSelect('filterRoom', rooms, 'ทุกห้อง', true);
+  const rooms = level ? (classOptions.roomsByLevel[level] || [])
+    : [...new Set(Object.values(classOptions.roomsByLevel).flat())].sort((a, b) => a.localeCompare(b, 'th'));
+  fillSelect('filterRoom', rooms, 'ทุกห้อง');
 }
-
 document.getElementById('filterClass').addEventListener('change', updateFilterRoom);
 
-async function openCamera(videoId, facingMode='user') {
+async function openCamera(videoId, facingMode = 'user') {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error('เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาเปิดผ่าน HTTPS หรือ Google Apps Script Web App');
+    throw new Error('เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาเปิดผ่าน HTTPS');
   }
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: {facingMode, width:{ideal:640}, height:{ideal:480}},
-    audio: false
+    video: {facingMode, width: {ideal: 640}, height: {ideal: 480}}, audio: false
   });
   const video = document.getElementById(videoId);
   video.srcObject = stream;
   await video.play();
   return stream;
 }
+function stopStream(s) { if (s) s.getTracks().forEach(t => t.stop()); }
 
-function stopStream(stream) {
-  if (stream) stream.getTracks().forEach(track => track.stop());
+async function loadStudents(withFaces = false) {
+  const result = await api('getStudents', {withFaces});
+  students = result.students || [];
+  return students;
 }
 
+/* ---------- สแกนใบหน้า (เข้า/ออก ตาม MODE) ---------- */
 async function startScan() {
   if (scanRunning) return;
   try {
-    setStatus('scanStatus');
+    setStatus('scanStatus', 'กำลังโหลดโมเดลและข้อมูลนักเรียน...');
     await loadModels();
-    await loadStudents();
+    await loadStudents(true);
     if (!students.length) throw new Error('ยังไม่มีข้อมูลนักเรียน กรุณาลงทะเบียนก่อน');
     if (!students.some(s => s.descriptors && s.descriptors.length)) {
       throw new Error('ไม่พบข้อมูลใบหน้าของนักเรียน กรุณาตรวจสอบการลงทะเบียน');
@@ -238,7 +222,7 @@ async function startScan() {
     scanStream = await openCamera('scanVideo');
     scanRunning = true;
     document.getElementById('scanStartButton').disabled = true;
-    setStatus('scanStatus', 'กำลังตรวจสอบใบหน้าเพื่อบันทึกเวลาออกเรียน', 'good');
+    setStatus('scanStatus', MODE === 'IN' ? 'กำลังสแกนใบหน้า (เข้าโรงเรียน)' : 'กำลังสแกนใบหน้า (ออกโรงเรียน)', 'good');
     scanLoop();
   } catch (e) {
     console.error(e);
@@ -252,21 +236,14 @@ async function scanLoop() {
   scanBusy = true;
   try {
     const video = document.getElementById('scanVideo');
-    if (video.readyState < 2 || !video.videoWidth) {
-      setStatus('scanStatus', 'กำลังเปิดกล้อง...');
-      return;
-    }
+    if (video.readyState < 2 || !video.videoWidth) { setStatus('scanStatus', 'กำลังเปิดกล้อง...'); return; }
 
     const detections = await faceapi.detectAllFaces(
-      video, new faceapi.TinyFaceDetectorOptions({inputSize:320, scoreThreshold:0.55})
+      video, new faceapi.TinyFaceDetectorOptions({inputSize: 320, scoreThreshold: 0.55})
     ).withFaceLandmarks().withFaceDescriptors();
 
-    if (!detections.length) {
-      setStatus('scanStatus', 'ไม่พบใบหน้า กรุณามองกล้อง');
-      return;
-    }
+    if (!detections.length) { setStatus('scanStatus', 'ไม่พบใบหน้า กรุณามองกล้อง'); return; }
 
-    // ประมวลผลทีละใบหน้าในเฟรม แต่ละคนมี cooldown แยกกัน
     for (const detection of detections) {
       const match = findBestStudent(detection.descriptor);
       if (!match || match.distance >= MATCH_THRESHOLD) continue;
@@ -277,15 +254,12 @@ async function scanLoop() {
       lastStudentScan[id] = now;
 
       setStatus('scanStatus', `พบ ${match.student.name} กำลังบันทึกข้อมูล...`);
-      const result = await api('recordAttendance', {studentId:id, location:'โรงเรียน'});
+      const result = await api('recordAttendance', {studentId: id, location: MODE});
 
-      if (result.success && result.action === 'check-in') {
-        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลาเข้า ${result.time} แล้ว`, 'good');
-      } else if (result.success && result.action === 'check-out') {
-        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลาออก ${result.time} แล้ว`, 'good');
-      } else if (result.cooldown) {
-        setStatus('scanStatus', result.message, 'warn');
-      } else if (result.alreadyComplete) {
+      if (result.success) {
+        const word = result.action === 'check-out' ? 'ออก' : 'เข้า';
+        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good');
+      } else if (result.duplicate) {
         setStatus('scanStatus', result.message, 'warn');
       } else {
         setStatus('scanStatus', result.message || 'ไม่สามารถบันทึกได้', 'bad');
@@ -301,123 +275,91 @@ async function scanLoop() {
 }
 
 function findBestStudent(descriptor) {
-  let bestStudent = null;
-  let bestDistance = Infinity;
+  let best = null, bestDist = Infinity;
   const current = new Float32Array(descriptor);
-
-  students.forEach(student => {
-    (student.descriptors || []).forEach(savedDescriptor => {
-      if (!Array.isArray(savedDescriptor) || savedDescriptor.length !== 128) return;
-      const distance = faceapi.euclideanDistance(current, new Float32Array(savedDescriptor));
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        bestStudent = student;
-      }
-    });
-  });
-  return bestStudent ? {student:bestStudent, distance:bestDistance} : null;
+  students.forEach(s => (s.descriptors || []).forEach(saved => {
+    if (!Array.isArray(saved) || saved.length !== 128) return;
+    const d = faceapi.euclideanDistance(current, new Float32Array(saved));
+    if (d < bestDist) { bestDist = d; best = s; }
+  }));
+  return best ? {student: best, distance: bestDist} : null;
 }
 
 function stopScan() {
-  scanRunning = false;
-  scanBusy = false;
-  stopStream(scanStream);
-  scanStream = null;
+  scanRunning = false; scanBusy = false;
+  stopStream(scanStream); scanStream = null;
   document.getElementById('scanVideo').srcObject = null;
   document.getElementById('scanStartButton').disabled = false;
   setStatus('scanStatus', 'หยุดสแกนแล้ว');
 }
 
+/* ---------- สรุปข้อมูล ---------- */
 async function loadDashboard() {
   try {
-    const result = await api('getStats');
-    document.getElementById('totalStudents').textContent = result.totalStudents ?? 0;
-    document.getElementById('todayAttendance').textContent = result.todayAttendance ?? 0;
-    document.getElementById('totalAttendance').textContent = result.totalAttendance ?? 0;
-  } catch (e) {
-    console.error(e);
-  }
+    const r = await api('getStats');
+    ['totalStudents', 'todayAttendance', 'todayCheckOut', 'totalAttendance']
+      .forEach(k => document.getElementById(k).textContent = r[k] ?? 0);
+  } catch (e) { console.error(e); }
 }
 
+/* ---------- รายงาน (เหมือนกันทั้ง 2 เว็บ) ---------- */
 async function loadReport() {
   const date = document.getElementById('reportDate').value;
   const classLevel = document.getElementById('filterClass').value;
   const room = document.getElementById('filterRoom').value;
   const body = document.getElementById('reportBody');
-  body.innerHTML = '<tr><td colspan="7"></td></tr>';
-
+  body.innerHTML = '<tr><td colspan="8">กำลังโหลด...</td></tr>';
   try {
     const result = await api('getAttendance', {date, classLevel, room});
     lastReportRows = result.attendance || [];
     body.innerHTML = '';
     if (!lastReportRows.length) {
-      body.innerHTML = '<tr><td colspan="7">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
+      body.innerHTML = '<tr><td colspan="8">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
       return;
     }
-    lastReportRows.forEach(row => {
+    lastReportRows.forEach(r => {
       const tr = document.createElement('tr');
-      [
-        row.studentId, row.name, row.classLevel, row.room,
-        row.checkInTime || '-', row.checkOutTime || 'ยังไม่สแกนออก',
-        row.status || 'มา'
-      ].forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = value || '';
-        tr.appendChild(td);
-      });
+      [r.studentId, r.name, r.classLevel, r.room, r.date,
+       r.checkInTime || '-', r.checkOutTime || 'ยังไม่สแกนออก', r.status || 'มา'
+      ].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
       body.appendChild(tr);
     });
   } catch (e) {
-    body.innerHTML = '<tr><td colspan="7">' + escapeHtml(e.message) + '</td></tr>';
+    body.innerHTML = '<tr><td colspan="8">' + escapeHtml(e.message) + '</td></tr>';
   }
 }
 
 function exportReport() {
-  if (!lastReportRows.length) {
-    alert('ไม่มีข้อมูลรายงานให้ส่งออก กรุณาค้นหารายงานก่อน');
-    return;
-  }
+  if (!lastReportRows.length) { alert('ไม่มีข้อมูลรายงานให้ส่งออก กรุณาค้นหารายงานก่อน'); return; }
   const rows = lastReportRows.map(r => ({
-    'รหัสนักเรียน':r.studentId,
-    'ชื่อ-นามสกุล':r.name,
-    'ระดับชั้น':r.classLevel,
-    'ห้องเรียน':r.room,
-    'วันที่':r.date,
-    'เวลาเข้า':r.checkInTime,
-    'เวลาออก':r.checkOutTime,
-    'สถานะ':r.status
+    'รหัสนักเรียน': r.studentId, 'ชื่อ-นามสกุล': r.name, 'ระดับชั้น': r.classLevel,
+    'ห้องเรียน': r.room, 'วันที่': r.date, 'เวลาเข้า': r.checkInTime,
+    'เวลาออก': r.checkOutTime, 'สถานะ': r.status
   }));
-  const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'รายงานเข้าออก');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'รายงานเข้าออก');
   XLSX.writeFile(wb, 'รายงานเข้าออก-' + (document.getElementById('reportDate').value || 'ทั้งหมด') + '.xlsx');
 }
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;'
-  })[c]);
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
 }
-
-function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function boot() {
   document.getElementById('reportDate').value = new Date().toLocaleDateString('en-CA');
   try {
     await api('initialize');
     await loadClassOptions();
-    await loadStudents();
     await loadDashboard();
+    if (typeof onBoot === 'function') await onBoot();
   } catch (e) {
     console.error(e);
-    console.error('เชื่อมต่อฐานข้อมูลไม่สำเร็จ:', e.message);
+    alert('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + e.message);
   }
 }
-
 window.addEventListener('load', boot);
-window.addEventListener('beforeunload', () => {
-  stopStream(scanStream);
-});
+window.addEventListener('beforeunload', () => { stopStream(scanStream); if (typeof stopExtra === 'function') stopExtra(); });
 </script>
 </body>
 </html>
