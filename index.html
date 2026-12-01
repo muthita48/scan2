@@ -231,7 +231,7 @@ async function startScan() {
     scanStream = await openCamera('scanVideo');
     scanRunning = true;
     document.getElementById('scanStartButton').disabled = true;
-    setStatus('scanStatus', MODE === 'IN' ? 'กำลังสแกนใบหน้า (เข้าโรงเรียน)' : 'กำลังสแกนใบหน้า (ออกโรงเรียน)', 'good');
+    setStatus('scanStatus', MODE === 'IN' ? 'กำลังสแกนใบหน้า (ออกโรงเรียน)', 'good');
     scanLoop();
   } catch (e) {
     console.error(e);
@@ -266,7 +266,7 @@ async function scanLoop() {
       const result = await api('recordAttendance', {studentId: id, location: MODE});
 
       if (result.success) {
-        const word = result.action === 'check-out' ? 'ออก' : 'เข้า';
+        const word = result.action === 'CheckOutTime' ? 'ออก';
         setScanStatus(`✅ ${match.student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good', true);
       } else if (result.duplicate) {
         setScanStatus(result.message, 'warn', true);
