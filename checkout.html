@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ตรวจสอบการเข้าโรงเรียนจ่าการบุญ</title>
+<title>ตรวจสอบการออกเรียนโรงเรียนจ่าการบุญ</title>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f1f5f9;color:#1e293b}
 header{
-  background-image:('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
+  background-image:url('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -45,15 +45,14 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 </head>
 <body>
 <header>
-  <h1>🏫 ตรวจสอบการเข้าโรงเรียนจ่าการบุญ</h1>
+  <h1>🏫 ตรวจสอบการออกเรียนโรงเรียนจ่าการบุญ</h1>
 </header>
 
 <div class="container">
   <nav class="menu">
-    <button class="active" data-page="home" onclick="showPage('home')">🏠 หน้าแรก</button>
-    <button data-page="register" onclick="showPage('register')">👨‍🎓 ลงทะเบียน</button>
-    <button data-page="scan" onclick="showPage('scan')">📷 สแกนใบหน้า</button>
-    <button data-page="report" onclick="showPage('report')">📊 รายงาน</button>
+    <button class="active" data-page="home" onclick="showPage('home')">📊 สรุปข้อมูล</button>
+    <button data-page="scan" onclick="showPage('scan')">📷 สแกนออกเรียน</button>
+    <button data-page="report" onclick="showPage('report')">📋 รายงาน</button>
   </nav>
 
   <section id="home" class="page active">
@@ -68,34 +67,9 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
     </div>
   </section>
 
-  <section id="register" class="page">
-    <div class="card">
-      <h2>👨‍🎓 ลงทะเบียนนักเรียน</h2>
-      <div class="form-grid">
-        <div><label for="studentId">รหัสนักเรียน</label><input id="studentId" placeholder="กรอกรหัสนักเรียน"></div>
-        <div><label for="studentName">ชื่อนักเรียน</label><input id="studentName" placeholder="กรอกชื่อ-นามสกุล"></div>
-        <div><label for="studentClassLevel">ระดับชั้น</label><select id="studentClassLevel"><option value="">กำลังโหลดระดับชั้น...</option></select></div>
-        <div><label for="studentRoom">ห้องเรียน</label><select id="studentRoom" disabled><option value="">เลือกระดับชั้นก่อน</option></select></div>
-      </div>
-      <div class="camera-box">
-        <video id="registerVideo" autoplay muted playsinline></video>
-        <div class="row">
-          <button class="primary" onclick="startRegisterCamera()">เปิดกล้องลงทะเบียน</button>
-          <button class="primary success" id="registerButton" onclick="registerFace()">บันทึกใบหน้า</button>
-          <button class="primary secondary" onclick="stopRegisterCamera()">ปิดกล้อง</button>
-        </div>
-        <div id="registerStatus" class="status">กรอกข้อมูล เลือกระดับชั้นและห้อง แล้วเปิดกล้อง</div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>รายชื่อนักเรียนที่ลงทะเบียน</h3>
-      <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ชั้น</th><th>ห้อง</th></tr></thead><tbody id="studentListBody"></tbody></table></div>
-    </div>
-  </section>
-
   <section id="scan" class="page">
     <div class="card">
-      <h2>📷 สแกนเข้า-ออกโรงเรียน</h2>
+      <h2>📷 สแกนออกเรียน</h2>
       <div class="camera-box">
         <video id="scanVideo" autoplay muted playsinline></video>
         <div class="row">
@@ -134,14 +108,13 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 <script>
 'use strict';
 
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyPFvxBNBMseRosgg732fMN7XKHDmrFjnOqWNwxp_UX4K2cpdsd6VENat54NW57T3X0Dw/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxNk_hei64ifZo9sh73LNS_Kii2keX5z-ThIJIFvIX6gAYa0qeiBJQFF8wbK99dLYT6/exec';
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
 const MATCH_THRESHOLD = 0.60;
 const CLIENT_SCAN_COOLDOWN_MS = 12000;
 
 let students = [];
 let classOptions = {levels: [], roomsByLevel: {}};
-let registerStream = null;
 let scanStream = null;
 let scanRunning = false;
 let scanBusy = false;
@@ -175,9 +148,6 @@ function showPage(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
   document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'home') loadDashboard();
-  if (page === 'register') {
-    loadStudents().then(renderStudentList).catch(e => setStatus('registerStatus', e.message, 'bad'));
-  }
   if (page === 'report') loadReport();
 }
 
@@ -206,7 +176,6 @@ async function loadClassOptions() {
     roomsByLevel[level].sort((a, b) => roomNumber(a) - roomNumber(b) || String(a).localeCompare(String(b), 'th'));
   });
   classOptions = {levels, roomsByLevel};
-  fillSelect('studentClassLevel', classOptions.levels, 'เลือกระดับชั้น');
   fillSelect('filterClass', classOptions.levels, 'ทุกระดับชั้น', true);
   updateRoomSelect();
   updateFilterRoom();
@@ -229,17 +198,6 @@ function fillSelect(id, values, placeholder, allowAll=false) {
   if (values.includes(oldValue)) select.value = oldValue;
 }
 
-function updateRoomSelect() {
-  const level = document.getElementById('studentClassLevel').value;
-  const rooms = classOptions.roomsByLevel[level] || [];
-  const select = document.getElementById('studentRoom');
-  fillSelect('studentRoom', rooms, level ? 'เลือกห้องเรียน' : 'เลือกระดับชั้นก่อน');
-  select.disabled = !level || rooms.length === 0;
-  if (level && rooms.length === 0) {
-    setStatus('registerStatus', 'ยังไม่มีรายการห้องของระดับชั้นนี้ กรุณาเพิ่มในชีต Classes ก่อน', 'warn');
-  }
-}
-
 function updateFilterRoom() {
   const level = document.getElementById('filterClass').value;
   const rooms = level ? (classOptions.roomsByLevel[level] || []) :
@@ -247,7 +205,6 @@ function updateFilterRoom() {
   fillSelect('filterRoom', rooms, 'ทุกห้อง', true);
 }
 
-document.getElementById('studentClassLevel').addEventListener('change', updateRoomSelect);
 document.getElementById('filterClass').addEventListener('change', updateFilterRoom);
 
 async function openCamera(videoId, facingMode='user') {
@@ -268,106 +225,6 @@ function stopStream(stream) {
   if (stream) stream.getTracks().forEach(track => track.stop());
 }
 
-async function startRegisterCamera() {
-  try {
-    setStatus('registerStatus');
-    await loadModels();
-    stopStream(registerStream);
-    registerStream = await openCamera('registerVideo');
-    setStatus('registerStatus', 'เปิดกล้องแล้ว กรุณามองกล้องให้ชัดเจน', 'good');
-  } catch (e) {
-    console.error(e);
-    setStatus('registerStatus', 'เปิดกล้องไม่สำเร็จ: ' + e.message, 'bad');
-  }
-}
-
-function stopRegisterCamera() {
-  stopStream(registerStream);
-  registerStream = null;
-  document.getElementById('registerVideo').srcObject = null;
-  setStatus('registerStatus', 'ปิดกล้องแล้ว');
-}
-
-async function registerFace() {
-  const button = document.getElementById('registerButton');
-  try {
-    const studentId = document.getElementById('studentId').value.trim();
-    const name = document.getElementById('studentName').value.trim();
-    const classLevel = document.getElementById('studentClassLevel').value;
-    const room = document.getElementById('studentRoom').value;
-    const video = document.getElementById('registerVideo');
-
-    if (!studentId || !name || !classLevel || !room) {
-      alert('กรุณากรอกรหัส ชื่อ ระดับชั้น และห้องเรียนให้ครบ');
-      return;
-    }
-    if (!registerStream || video.readyState < 2) {
-      alert('กรุณาเปิดกล้องก่อน');
-      return;
-    }
-
-    button.disabled = true;
-    await loadModels();
-    const descriptors = [];
-    const prompts = [
-      'มองตรงเข้ากล้อง',
-      'หันหน้าเล็กน้อยไปทางซ้าย',
-      'หันหน้าเล็กน้อยไปทางขว'
-    ];
-
-    for (let i = 0; i < prompts.length; i++) {
-      setStatus('registerStatus', `เก็บข้อมูลใบหน้า ${i+1}/${prompts.length}: ${prompts[i]}`);
-      await sleep(900);
-      const detection = await faceapi.detectSingleFace(
-        video, new faceapi.TinyFaceDetectorOptions({inputSize:320, scoreThreshold:0.5})
-      ).withFaceLandmarks().withFaceDescriptor();
-      if (!detection) throw new Error('ไม่พบใบหน้าในขั้นตอนที่ ' + (i+1) + ' กรุณาลองใหม่');
-      descriptors.push(Array.from(detection.descriptor));
-    }
-
-    setStatus('registerStatus', 'กำลังบันทึกข้อมูลลงฐานข้อมูล...');
-    const result = await api('addStudent', {studentId, name, classLevel, room, descriptors});
-    if (!result.success) throw new Error(result.message || 'บันทึกไม่สำเร็จ');
-
-    setStatus('registerStatus', 'ลงทะเบียน ' + name + ' เรียบร้อยแล้ว', 'good');
-    document.getElementById('studentId').value = '';
-    document.getElementById('studentName').value = '';
-    document.getElementById('studentClassLevel').value = '';
-    updateRoomSelect();
-    await loadStudents();
-    renderStudentList();
-  } catch (e) {
-    console.error(e);
-    setStatus('registerStatus', e.message, 'bad');
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function loadStudents() {
-  const result = await api('getStudents');
-  students = result.students || [];
-  return students;
-}
-
-function renderStudentList() {
-  const body = document.getElementById('studentListBody');
-  body.innerHTML = '';
-  if (!students.length) {
-    body.innerHTML = '<tr><td colspan="4">ยังไม่มีนักเรียนลงทะเบียน</td></tr>';
-    return;
-  }
-  students.forEach(s => {
-    const tr = document.createElement('tr');
-    [s.studentId, s.name, s.classLevel, s.room].forEach(value => {
-      const td = document.createElement('td');
-      td.textContent = value || '';
-      tr.appendChild(td);
-    });
-    body.appendChild(tr);
-  });
-}
-
 async function startScan() {
   if (scanRunning) return;
   try {
@@ -381,7 +238,7 @@ async function startScan() {
     scanStream = await openCamera('scanVideo');
     scanRunning = true;
     document.getElementById('scanStartButton').disabled = true;
-    setStatus('scanStatus', 'กำลังสแกนใบหน้า... สแกนครั้งแรก = เข้า / ครั้งถัดไป = ออก', 'good');
+    setStatus('scanStatus', 'กำลังตรวจสอบใบหน้าเพื่อบันทึกเวลาออกเรียน', 'good');
     scanLoop();
   } catch (e) {
     console.error(e);
@@ -396,7 +253,7 @@ async function scanLoop() {
   try {
     const video = document.getElementById('scanVideo');
     if (video.readyState < 2 || !video.videoWidth) {
-      setStatus('scanStatus', );
+      setStatus('scanStatus', 'กำลังเปิดกล้อง...');
       return;
     }
 
@@ -550,17 +407,15 @@ async function boot() {
     await api('initialize');
     await loadClassOptions();
     await loadStudents();
-    renderStudentList();
     await loadDashboard();
   } catch (e) {
     console.error(e);
-    setStatus('registerStatus', 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + e.message, 'bad');
+    console.error('เชื่อมต่อฐานข้อมูลไม่สำเร็จ:', e.message);
   }
 }
 
 window.addEventListener('load', boot);
 window.addEventListener('beforeunload', () => {
-  stopStream(registerStream);
   stopStream(scanStream);
 });
 </script>
