@@ -7,29 +7,33 @@
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+:root{--red:#dc2626;--red-dark:#991b1b;--red-soft:#fee2e2;--red-bg:#fff5f5;--line:#fecaca;--text:#1f2937}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3') center/cover no-repeat,linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:50px 22px;text-align:center}
+body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--red-bg);color:var(--text)}
+header{background:linear-gradient(rgba(153,27,27,.55),rgba(153,27,27,.55)),url('https://lh3.googleusercontent.com/d/1XpwChqYvx1G66BnCz56WoP2o0WJV5IzF') center/cover no-repeat,linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;padding:50px 22px;text-align:center;border-bottom:5px solid #fff}
 header h1{margin:0;font-size:25px}
 .container{max-width:1100px;margin:auto;padding:20px}
 .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.menu button{border:0;padding:14px;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;box-shadow:0 2px 8px #00000012}
-.menu button.active{background:#dbeafe;color:#1d4ed8;font-weight:bold}
+.menu button{border:1px solid var(--line);padding:14px;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;color:var(--text);box-shadow:0 2px 8px #dc262612}
+.menu button.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:bold}
 .page{display:none}.page.active{display:block}
-.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px #00000012}
+.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:20px;border:1px solid var(--line);box-shadow:0 3px 12px #dc262612}
+h2,h3{color:var(--red-dark)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:15px}
-.stat{padding:20px;border-radius:15px;background:#eff6ff}.stat h3{margin:0;font-size:15px}.stat strong{display:block;margin-top:8px;font-size:30px}
+.stat{padding:20px;border-radius:15px;background:var(--red-soft);border-left:6px solid var(--red)}.stat h3{margin:0;font-size:15px;color:var(--text)}.stat strong{display:block;margin-top:8px;font-size:30px;color:var(--red-dark)}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{display:block;font-size:14px;font-weight:bold;margin:8px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
-button.primary{border:0;padding:13px 16px;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}
-button.success{background:#16a34a}button.danger{background:#dc2626}button.secondary{background:#64748b}
+input,select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--red);border-color:var(--red)}
+button.primary{border:0;padding:13px 16px;border-radius:10px;background:var(--red);color:#fff;font-size:15px;cursor:pointer}
+button.primary:hover{background:#b91c1c}
+button.success{background:var(--red-dark)}button.danger{background:#111827}button.secondary{background:#6b7280}
 button:disabled{opacity:.55;cursor:not-allowed}
-video{width:100%;max-width:640px;border-radius:15px;background:#000;display:block;margin:15px auto;transform:scaleX(-1)}
+video{width:100%;max-width:640px;border-radius:15px;background:#000;display:block;margin:15px auto;transform:scaleX(-1);border:4px solid var(--red)}
 .camera-box{text-align:center}.camera-box .row{justify-content:center}
-.status{text-align:center;padding:14px;border-radius:10px;background:#f8fafc;margin-top:10px;line-height:1.6}
-.status.good{background:#dcfce7;color:#166534}.status.warn{background:#fef3c7;color:#92400e}.status.bad{background:#fee2e2;color:#991b1b}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}th{background:#f8fafc}
+.status{text-align:center;padding:14px;border-radius:10px;background:#f9fafb;border:1px solid #e5e7eb;margin-top:10px;line-height:1.6}
+.status.good{background:#dcfce7;color:#166534;border-color:#bbf7d0}.status.warn{background:#fef3c7;color:#92400e;border-color:#fde68a}.status.bad{background:var(--red-soft);color:var(--red-dark);border-color:var(--line)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px;border-bottom:1px solid #f3dede;text-align:left;font-size:14px}th{background:var(--red);color:#fff}tbody tr:nth-child(even){background:var(--red-bg)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:150px}
 @media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}header h1{font-size:21px}.container{padding:12px}.card{padding:15px}}
 </style>
@@ -40,6 +44,7 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 <div class="container">
   <nav class="menu">
     <button class="active" data-page="home" onclick="showPage('home')">🏠 หน้าแรก</button>
+    
     <button data-page="scan" onclick="showPage('scan')">📷 สแกนออกโรงเรียน</button>
     <button data-page="report" onclick="showPage('report')">📊 รายงาน</button>
   </nav>
@@ -56,6 +61,8 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
       <button class="primary" onclick="loadDashboard()">รีเฟรชข้อมูล</button>
     </div>
   </section>
+
+  
 
   <section id="scan" class="page">
     <div class="card">
@@ -108,7 +115,6 @@ let classOptions = {levels: [], roomsByLevel: {}};
 let scanStream = null, scanRunning = false, scanBusy = false;
 let modelsLoaded = false, modelsPromise = null;
 let lastStudentScan = {}, lastReportRows = [];
-let holdUntil = 0;
 
 async function api(action, data = {}) {
   const response = await fetch(GAS_URL, {
@@ -129,13 +135,6 @@ function setStatus(id, message, type = '') {
   if (!el) return;
   el.textContent = message || '';
   el.className = 'status' + (type ? ' ' + type : '');
-}
-
-// ข้อความสถานะของหน้าสแกน: hold = true จะค้างไว้ 5 วินาที ไม่ให้รอบสแกนถัดไปเขียนทับ
-function setScanStatus(message, type = '', hold = false) {
-  if (!hold && Date.now() < holdUntil) return;
-  if (hold) holdUntil = Date.now() + 5000;
-  setStatus('scanStatus', message, type);
 }
 
 function showPage(page) {
@@ -220,7 +219,6 @@ async function loadStudents(withFaces = false) {
 async function startScan() {
   if (scanRunning) return;
   try {
-    holdUntil = 0;
     setStatus('scanStatus', 'กำลังโหลดโมเดลและข้อมูลนักเรียน...');
     await loadModels();
     await loadStudents(true);
@@ -231,7 +229,7 @@ async function startScan() {
     scanStream = await openCamera('scanVideo');
     scanRunning = true;
     document.getElementById('scanStartButton').disabled = true;
-    setStatus('scanStatus', ? 'กำลังสแกนใบหน้า (ออกโรงเรียน)', 'good');
+    setStatus('scanStatus', MODE === 'IN' ? 'กำลังสแกนใบหน้า (เข้าโรงเรียน)' : 'กำลังสแกนใบหน้า (ออกโรงเรียน)', 'good');
     scanLoop();
   } catch (e) {
     console.error(e);
@@ -245,13 +243,13 @@ async function scanLoop() {
   scanBusy = true;
   try {
     const video = document.getElementById('scanVideo');
-    if (video.readyState < 2 || !video.videoWidth) { setScanStatus('กำลังเปิดกล้อง...'); return; }
+    if (video.readyState < 2 || !video.videoWidth) { setStatus('scanStatus', 'กำลังเปิดกล้อง...'); return; }
 
     const detections = await faceapi.detectAllFaces(
       video, new faceapi.TinyFaceDetectorOptions({inputSize: 320, scoreThreshold: 0.55})
     ).withFaceLandmarks().withFaceDescriptors();
 
-    if (!detections.length) { setScanStatus('ไม่พบใบหน้า กรุณามองกล้อง'); return; }
+    if (!detections.length) { setStatus('scanStatus', 'ไม่พบใบหน้า กรุณามองกล้อง'); return; }
 
     for (const detection of detections) {
       const match = findBestStudent(detection.descriptor);
@@ -262,21 +260,21 @@ async function scanLoop() {
       if (lastStudentScan[id] && now - lastStudentScan[id] < CLIENT_SCAN_COOLDOWN_MS) continue;
       lastStudentScan[id] = now;
 
-      setScanStatus(`พบ ${match.student.name} กำลังบันทึกข้อมูล...`, '', true);
+      setStatus('scanStatus', `พบ ${match.student.name} กำลังบันทึกข้อมูล...`);
       const result = await api('recordAttendance', {studentId: id, location: MODE});
 
       if (result.success) {
-        const word = result.action === 'CheckOutTime' ? 'ออก': 'เข้า';
-        setScanStatus(`✅ ${match.student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good', true);
+        const word = result.action === 'check-out' ? 'ออก' : 'เข้า';
+        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good');
       } else if (result.duplicate) {
-        setScanStatus(result.message, 'warn', true);
+        setStatus('scanStatus', result.message, 'warn');
       } else {
-        setScanStatus(result.message || 'ไม่สามารถบันทึกได้', 'bad', true);
+        setStatus('scanStatus', result.message || 'ไม่สามารถบันทึกได้', 'bad');
       }
     }
   } catch (e) {
     console.error('SCAN ERROR', e);
-    setScanStatus('เกิดข้อผิดพลาด: ' + e.message, 'bad', true);
+    setStatus('scanStatus', 'เกิดข้อผิดพลาด: ' + e.message, 'bad');
   } finally {
     scanBusy = false;
     if (scanRunning) setTimeout(scanLoop, 1300);
@@ -295,7 +293,7 @@ function findBestStudent(descriptor) {
 }
 
 function stopScan() {
-  scanRunning = false; scanBusy = false; holdUntil = 0;
+  scanRunning = false; scanBusy = false;
   stopStream(scanStream); scanStream = null;
   document.getElementById('scanVideo').srcObject = null;
   document.getElementById('scanStartButton').disabled = false;
@@ -308,7 +306,7 @@ async function loadDashboard() {
     const r = await api('getStats');
     ['totalStudents', 'todayAttendance', 'todayCheckOut', 'totalAttendance']
       .forEach(k => document.getElementById(k).textContent = r[k] ?? 0);
-  } catch (e) { console.error(e); alert('โหลดสรุปไม่สำเร็จ: ' + e.message); }
+  } catch (e) { console.error(e); }
 }
 
 /* ---------- รายงาน (เหมือนกันทั้ง 2 เว็บ) ---------- */
@@ -329,7 +327,7 @@ async function loadReport() {
     lastReportRows.forEach(r => {
       const tr = document.createElement('tr');
       [r.studentId, r.name, r.classLevel, r.room, r.date,
-       r.checkInTime || '', r.checkOutTime || '-', r.status || 'ออก'
+       r.checkInTime || '-', r.checkOutTime || 'ยังไม่สแกนออก', r.status || 'มา'
       ].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
       body.appendChild(tr);
     });
@@ -369,6 +367,8 @@ async function boot() {
 }
 window.addEventListener('load', boot);
 window.addEventListener('beforeunload', () => { stopStream(scanStream); if (typeof stopExtra === 'function') stopExtra(); });
+
+
 </script>
 </body>
 </html>
