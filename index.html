@@ -104,7 +104,7 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 'use strict';
 
 // ต้องเป็น URL ของ Web App ตัวเดียวกันในทั้ง 2 เว็บ = ฐานข้อมูลเดียวกัน
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbzLK2NSUQWyhvktwZVd2NWe5KXU0VFuZRxqB2f8fx8_P4QkxAF3Z1Wa2mmwJB1RdsRWAw/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyPFvxBNBMseRosgg732fMN7XKHDmrFjnOqWNwxp_UX4K2cpdsd6VENat54NW57T3X0Dw/exec';
 const MODE = 'OUT';            // 'IN' = เข้าโรงเรียน, 'OUT' = ออกโรงเรียน
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
 const MATCH_THRESHOLD = 0.55;
@@ -149,11 +149,17 @@ async function loadModels() {
   if (modelsLoaded) return;
   if (modelsPromise) return modelsPromise;
   modelsPromise = (async () => {
+    try { await faceapi.tf.setBackend('webgl'); await faceapi.tf.ready(); }
+    catch (e) { console.warn('ใช้ WebGL ไม่ได้ จะทำงานช้าลง', e); }
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
       faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
       faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
     ]);
+    try {   // วอร์มเครื่องมือครั้งแรก ลดอาการค้างตอนสแกนคนแรก
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions({inputSize: 224})).withFaceLandmarks().withFaceDescriptor();
+    } catch (e) {}
     modelsLoaded = true;
   })();
   try { await modelsPromise; } catch (e) { modelsPromise = null; throw e; }
@@ -222,6 +228,7 @@ async function startScan() {
     setStatus('scanStatus', 'กำลังโหลดโมเดลและข้อมูลนักเรียน...');
     await loadModels();
     await loadStudents(true);
+    buildFaceIndex();
     if (!students.length) throw new Error('ยังไม่มีข้อมูลนักเรียน กรุณาลงทะเบียนก่อน');
     if (!students.some(s => s.descriptors && s.descriptors.length)) {
       throw new Error('ไม่พบข้อมูลใบหน้าของนักเรียน กรุณาตรวจสอบการลงทะเบียน');
@@ -238,6 +245,15 @@ async function startScan() {
   }
 }
 
+let faceIndex = [];
+// เตรียมข้อมูลใบหน้าเป็น Float32Array ครั้งเดียว (ไม่สร้างใหม่ทุกรอบสแกน)
+function buildFaceIndex() {
+  faceIndex = [];
+  students.forEach(s => (s.descriptors || []).forEach(d => {
+    if (Array.isArray(d) && d.length === 128) faceIndex.push({student: s, vec: Float32Array.from(d)});
+  }));
+}
+
 async function scanLoop() {
   if (!scanRunning || scanBusy) return;
   scanBusy = true;
@@ -246,7 +262,7 @@ async function scanLoop() {
     if (video.readyState < 2 || !video.videoWidth) { setStatus('scanStatus', 'กำลังเปิดกล้อง...'); return; }
 
     const detections = await faceapi.detectAllFaces(
-      video, new faceapi.TinyFaceDetectorOptions({inputSize: 320, scoreThreshold: 0.55})
+      video, new faceapi.TinyFaceDetectorOptions({inputSize: 224, scoreThreshold: 0.55})
     ).withFaceLandmarks().withFaceDescriptors();
 
     if (!detections.length) { setStatus('scanStatus', 'ไม่พบใบหน้า กรุณามองกล้อง'); return; }
@@ -260,35 +276,42 @@ async function scanLoop() {
       if (lastStudentScan[id] && now - lastStudentScan[id] < CLIENT_SCAN_COOLDOWN_MS) continue;
       lastStudentScan[id] = now;
 
-      setStatus('scanStatus', `พบ ${match.student.name} กำลังบันทึกข้อมูล...`);
-      const result = await api('recordAttendance', {studentId: id, location: MODE});
-
-      if (result.success) {
-        const word = result.action === 'check-out' ? 'ออก' : 'เข้า';
-        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good');
-      } else if (result.duplicate) {
-        setStatus('scanStatus', result.message, 'warn');
-      } else {
-        setStatus('scanStatus', result.message || 'ไม่สามารถบันทึกได้', 'bad');
-      }
+      recordScan(match.student);   // ไม่รอผลจากเซิร์ฟเวอร์ สแกนคนถัดไปได้ทันที
     }
   } catch (e) {
     console.error('SCAN ERROR', e);
     setStatus('scanStatus', 'เกิดข้อผิดพลาด: ' + e.message, 'bad');
   } finally {
     scanBusy = false;
-    if (scanRunning) setTimeout(scanLoop, 1300);
+    if (scanRunning) setTimeout(scanLoop, 150);
+  }
+}
+
+async function recordScan(student) {
+  const id = student.studentId;
+  setStatus('scanStatus', `พบ ${student.name} กำลังบันทึกข้อมูล...`);
+  try {
+    const result = await api('recordAttendance', {studentId: id, location: MODE});
+    if (result.success) {
+      const word = result.action === 'check-out' ? 'ออก' : 'เข้า';
+      setStatus('scanStatus', `✅ ${student.name} บันทึกเวลา${word} ${result.time} แล้ว`, 'good');
+    } else if (result.duplicate) {
+      setStatus('scanStatus', result.message, 'warn');
+    } else {
+      setStatus('scanStatus', result.message || 'ไม่สามารถบันทึกได้', 'bad');
+    }
+  } catch (e) {
+    delete lastStudentScan[id];   // เน็ตมีปัญหา ให้สแกนซ้ำได้
+    setStatus('scanStatus', 'บันทึกไม่สำเร็จ: ' + e.message, 'bad');
   }
 }
 
 function findBestStudent(descriptor) {
   let best = null, bestDist = Infinity;
-  const current = new Float32Array(descriptor);
-  students.forEach(s => (s.descriptors || []).forEach(saved => {
-    if (!Array.isArray(saved) || saved.length !== 128) return;
-    const d = faceapi.euclideanDistance(current, new Float32Array(saved));
-    if (d < bestDist) { bestDist = d; best = s; }
-  }));
+  for (const e of faceIndex) {
+    const d = faceapi.euclideanDistance(descriptor, e.vec);
+    if (d < bestDist) { bestDist = d; best = e.student; if (d < 0.35) break; }
+  }
   return best ? {student: best, distance: bestDist} : null;
 }
 
