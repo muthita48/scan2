@@ -6,40 +6,119 @@
 <title>ตรวจสอบการออกโรงเรียนจ่าการบุญ</title>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--red:#dc2626;--red-dark:#991b1b;--red-soft:#fee2e2;--red-bg:#fff5f5;--line:#fecaca;--text:#1f2937}
+:root{--red:#dc2626;--red-600:#b91c1c;--red-dark:#7f1d1d;--red-soft:#fee2e2;--red-bg:#fff7f7;--line:#fecaca;--text:#1f2937;--muted:#6b7280}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--red-bg);color:var(--text)}
-header{background:linear-gradient(rgba(153,27,27,.55),rgba(153,27,27,.55)),url('https://drive.google.com/file/d/1j3p3X01Kj_GJ182OWFWGG83nljtCDNnu/view?usp=sharing') center/cover no-repeat,linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;padding:50px 22px;text-align:center;border-bottom:5px solid #fff}
-header h1{margin:0;font-size:25px}
-.container{max-width:1100px;margin:auto;padding:20px}
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.menu button{border:1px solid var(--line);padding:14px;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;color:var(--text);box-shadow:0 2px 8px #dc262612}
-.menu button.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:bold}
+body{margin:0;min-height:100vh;font-family:"Noto Sans Thai",Arial,sans-serif;color:var(--text);
+  background:radial-gradient(#fecaca 1px,transparent 1.5px) 0 0/22px 22px,var(--red-bg)}
+
+/* ---------- หัวเว็บ ---------- */
+header{position:relative;overflow:hidden;color:#fff;text-align:center;padding:40px 20px 96px;
+  background:
+    linear-gradient(rgba(127,29,29,.62),rgba(127,29,29,.62)),
+    url('https://lh3.googleusercontent.com/d/1XpwChqYvx1G66BnCz56WoP2o0WJV5IzF') center/cover no-repeat,
+    radial-gradient(circle at 12% 25%,rgba(255,255,255,.18) 0 80px,transparent 81px),
+    radial-gradient(circle at 88% 78%,rgba(255,255,255,.14) 0 130px,transparent 131px),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),
+    linear-gradient(135deg,#7f1d1d 0%,#b91c1c 45%,#ef4444 100%)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:44px;background:var(--red-bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hd-inner{position:relative;z-index:1}
+.logo{width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:4px solid rgba(255,255,255,.6)}
+header h1{margin:0;font-size:27px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.chip{display:inline-block;margin-top:10px;padding:4px 16px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);font-size:14px;font-weight:500}
+.clock{margin-top:10px;font-size:15px;opacity:.95}
+
+.container{max-width:1100px;margin:0 auto;padding:0 20px 20px}
+
+/* ---------- เมนู ---------- */
+.menu{position:sticky;top:10px;z-index:20;display:flex;gap:6px;margin:-48px 0 22px;padding:7px;overflow-x:auto;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px rgba(185,28,28,.15)}
+.menu button{flex:1;white-space:nowrap;border:0;padding:12px 18px;border-radius:999px;background:transparent;cursor:pointer;font:inherit;font-size:15px;color:var(--text);transition:.15s}
+.menu button:hover{background:var(--red-soft)}
+.menu button.active{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(220,38,38,.35)}
 .page{display:none}.page.active{display:block}
-.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:20px;border:1px solid var(--line);box-shadow:0 3px 12px #dc262612}
+
+/* ---------- การ์ด ---------- */
+.card{background:#fff;border-radius:22px;padding:24px;margin-bottom:20px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(185,28,28,.08)}
 h2,h3{color:var(--red-dark)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:15px}
-.stat{padding:20px;border-radius:15px;background:var(--red-soft);border-left:6px solid var(--red)}.stat h3{margin:0;font-size:15px;color:var(--text)}.stat strong{display:block;margin-top:8px;font-size:30px;color:var(--red-dark)}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:block;font-size:14px;font-weight:bold;margin:8px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:#fff}
-input:focus,select:focus{outline:2px solid var(--red);border-color:var(--red)}
-button.primary{border:0;padding:13px 16px;border-radius:10px;background:var(--red);color:#fff;font-size:15px;cursor:pointer}
-button.primary:hover{background:#b91c1c}
-button.success{background:var(--red-dark)}button.danger{background:#111827}button.secondary{background:#6b7280}
-button:disabled{opacity:.55;cursor:not-allowed}
-video{width:100%;max-width:640px;border-radius:15px;background:#000;display:block;margin:15px auto;transform:scaleX(-1);border:4px solid var(--red)}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:21px}
+h2::before{content:"";width:6px;height:24px;border-radius:4px;background:linear-gradient(var(--red),var(--red-dark))}
+h3{margin:0 0 10px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#fff,var(--red-soft));border:1px solid var(--line)}
+.stat .ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#fff;box-shadow:0 3px 10px rgba(220,38,38,.18)}
+.stat h3{margin:0;font-size:14px;font-weight:500;color:var(--muted)}
+.stat strong{display:block;margin-top:2px;font-size:30px;line-height:1.1;color:var(--red-600)}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;margin:8px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font:inherit;font-size:15px;background:#fff;transition:.15s}
+input:focus,select:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.15)}
+
+button.primary{border:0;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,.3);transition:.15s}
+button.primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(220,38,38,.4)}
+button.success{background:linear-gradient(135deg,#991b1b,#7f1d1d)}
+button.danger{background:linear-gradient(135deg,#374151,#111827);box-shadow:0 4px 12px rgba(17,24,39,.3)}
+button.secondary{background:linear-gradient(135deg,#9ca3af,#6b7280);box-shadow:none}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ---------- กล้อง ---------- */
 .camera-box{text-align:center}.camera-box .row{justify-content:center}
-.status{text-align:center;padding:14px;border-radius:10px;background:#f9fafb;border:1px solid #e5e7eb;margin-top:10px;line-height:1.6}
-.status.good{background:#dcfce7;color:#166534;border-color:#bbf7d0}.status.warn{background:#fef3c7;color:#92400e;border-color:#fde68a}.status.bad{background:var(--red-soft);color:var(--red-dark);border-color:var(--line)}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px;border-bottom:1px solid #f3dede;text-align:left;font-size:14px}th{background:var(--red);color:#fff}tbody tr:nth-child(even){background:var(--red-bg)}
+.frame{position:relative;max-width:640px;margin:8px auto 16px;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.frame video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#111;transform:scaleX(-1)}
+.frame::after{content:"";position:absolute;inset:14px;pointer-events:none;
+  background:
+    linear-gradient(#fff,#fff) top left/30px 4px,linear-gradient(#fff,#fff) top left/4px 30px,
+    linear-gradient(#fff,#fff) top right/30px 4px,linear-gradient(#fff,#fff) top right/4px 30px,
+    linear-gradient(#fff,#fff) bottom left/30px 4px,linear-gradient(#fff,#fff) bottom left/4px 30px,
+    linear-gradient(#fff,#fff) bottom right/30px 4px,linear-gradient(#fff,#fff) bottom right/4px 30px;
+  background-repeat:no-repeat;opacity:.9}
+
+.status{text-align:center;padding:14px;border-radius:14px;background:#f9fafb;border:1px solid #e5e7eb;margin-top:12px;line-height:1.6}
+#scanStatus{font-size:18px;font-weight:600}
+.status.good{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.status.warn{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.status.bad{background:var(--red-soft);color:var(--red-dark);border-color:var(--line)}
+
+/* ---------- ตาราง ---------- */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:12px 14px;border-bottom:1px solid #f8e1e1;text-align:left;font-size:14px}
+th{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:var(--red-bg)}
+tbody tr:hover{background:var(--red-soft)}
+tbody tr:last-child td{border-bottom:0}
+td.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.ok{background:#dcfce7;color:#166534}
+.badge.in{background:var(--red-soft);color:var(--red-dark)}
+
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:150px}
-@media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}header h1{font-size:21px}.container{padding:12px}.card{padding:15px}}
+.app-error{margin:0 0 20px;padding:14px 18px;border-radius:14px;background:#fee2e2;border:1px solid #fecaca;color:#7f1d1d;line-height:1.7;font-size:14px}
+.app-error[hidden]{display:none}
+footer{text-align:center;padding:10px 20px 34px;font-size:13px;color:var(--muted)}
+
+@media(max-width:700px){
+  header{padding:30px 14px 88px}header h1{font-size:21px}.logo{width:56px;height:56px;font-size:28px}
+  .container{padding:0 12px 12px}.card{padding:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}.stat{padding:14px}.stat strong{font-size:26px}
+  .form-grid{grid-template-columns:1fr}
+  .menu button{padding:11px 14px;font-size:14px}
+}
 </style>
 </head>
 <body>
-<header><h1>🏫 ตรวจสอบการออกโรงเรียนจ่าการบุญ</h1></header>
+<header>
+  <div class="hd-inner">
+    <div class="logo">🏫</div>
+    <h1>ตรวจสอบการออกโรงเรียนจ่าการบุญ</h1>
+    <div class="chip">จุดบันทึกเวลาออกโรงเรียน</div>
+    <div class="clock" id="clock"></div>
+  </div>
+</header>
 
 <div class="container">
   <nav class="menu">
@@ -48,15 +127,16 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
     <button data-page="scan" onclick="showPage('scan')">📷 สแกนออกโรงเรียน</button>
     <button data-page="report" onclick="showPage('report')">📊 รายงาน</button>
   </nav>
+  <div id="appError" class="app-error" hidden></div>
 
   <section id="home" class="page active">
     <div class="card">
       <h2>ภาพรวมระบบ</h2>
       <div class="stats">
-        <div class="stat"><h3>นักเรียนทั้งหมด</h3><strong id="totalStudents">0</strong></div>
-        <div class="stat"><h3>เข้าโรงเรียนวันนี้</h3><strong id="todayAttendance">0</strong></div>
-        <div class="stat"><h3>ออกโรงเรียนวันนี้</h3><strong id="todayCheckOut">0</strong></div>
-        <div class="stat"><h3>รายการทั้งหมด</h3><strong id="totalAttendance">0</strong></div>
+        <div class="stat"><div class="ico">👨‍🎓</div><div><h3>นักเรียนทั้งหมด</h3><strong id="totalStudents">0</strong></div></div>
+        <div class="stat"><div class="ico">✅</div><div><h3>เข้าโรงเรียนวันนี้</h3><strong id="todayAttendance">0</strong></div></div>
+        <div class="stat"><div class="ico">🚪</div><div><h3>ออกโรงเรียนวันนี้</h3><strong id="todayCheckOut">0</strong></div></div>
+        <div class="stat"><div class="ico">📋</div><div><h3>รายการทั้งหมด</h3><strong id="totalAttendance">0</strong></div></div>
       </div>
       <button class="primary" onclick="loadDashboard()">รีเฟรชข้อมูล</button>
     </div>
@@ -68,7 +148,7 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
     <div class="card">
       <h2>📷 สแกนออกโรงเรียน</h2>
       <div class="camera-box">
-        <video id="scanVideo" autoplay muted playsinline></video>
+        <div class="frame"><video id="scanVideo" autoplay muted playsinline></video></div>
         <div class="row">
           <button class="primary" id="scanStartButton" onclick="startScan()">เริ่มสแกน</button>
           <button class="primary danger" onclick="stopScan()">หยุดกล้อง</button>
@@ -100,11 +180,13 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
   </section>
 </div>
 
+<footer>ระบบตรวจสอบการเข้า-ออกโรงเรียน • โรงเรียนจ่าการบุญ</footer>
+
 <script>
 'use strict';
 
 // ต้องเป็น URL ของ Web App ตัวเดียวกันในทั้ง 2 เว็บ = ฐานข้อมูลเดียวกัน
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyRlcPAJ0gUKNNxn88pxuCokfy8yibS2oQdmKyHMlJnkQxzvj0egilp9t7rO_Tu2PW7xA/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyaqWMit_-X62NrfMDiICATsUTA_BtxQInusyXw5YIo9qy088EoTgARk6VAJSgFnMNUCA/exec';
 const MODE = 'OUT';            // 'IN' = เข้าโรงเรียน, 'OUT' = ออกโรงเรียน
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
 const MATCH_THRESHOLD = 0.55;
@@ -382,8 +464,18 @@ async function loadReport() {
     lastReportRows.forEach(r => {
       const tr = document.createElement('tr');
       [r.studentId, r.name, r.classLevel, r.room, fmtDate(r.date),
-       r.checkInTime || '-', r.checkOutTime || 'ยังไม่สแกนออก', r.status || 'มา'
-      ].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
+       r.checkInTime || '-', r.checkOutTime || 'ยังไม่สแกนออก'
+      ].forEach((v, i) => {
+        const td = document.createElement('td');
+        td.textContent = v || '';
+        if (i === 6 && !r.checkOutTime) td.className = 'muted';
+        tr.appendChild(td);
+      });
+      const st = r.status || 'มา';
+      const td = document.createElement('td'), b = document.createElement('span');
+      b.className = 'badge ' + (st === 'เข้า-ออกครบ' ? 'ok' : 'in');
+      b.textContent = st;
+      td.appendChild(b); tr.appendChild(td);
       body.appendChild(tr);
     });
   } catch (e) {
@@ -406,10 +498,37 @@ function exportReport() {
 function escapeHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
 }
+
+/* ---------- นาฬิกาที่หัวเว็บ ---------- */
+function tickClock() {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const d = new Date();
+  el.textContent = d.toLocaleDateString('th-TH', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})
+    + '  •  ' + d.toLocaleTimeString('th-TH', {hour12: false});
+}
+setInterval(tickClock, 1000); tickClock();
+
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function showAppError(msg) {
+  const el = document.getElementById('appError');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+}
+function friendlyError(e) {
+  const m = String((e && e.message) || e);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m))
+    return 'เชื่อมต่อ Google Apps Script ไม่ได้ กรุณาตรวจสอบ 1) GAS_URL เป็นลิงก์ Web App ที่ลงท้าย /exec  2) ตอน Deploy ตั้ง "Who has access" เป็น Anyone  3) อินเทอร์เน็ตทำงานปกติ';
+  return 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + m;
+}
 
 async function boot() {
   document.getElementById('reportDate').value = new Date().toLocaleDateString('en-CA');
+  if (typeof faceapi === 'undefined') {
+    showAppError('โหลดไลบรารีตรวจจับใบหน้า (face-api) ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้านี้ (กด Ctrl+Shift+R)');
+  }
   try {
     await api('initialize');
     await loadClassOptions();
@@ -417,7 +536,7 @@ async function boot() {
     if (typeof onBoot === 'function') await onBoot();
   } catch (e) {
     console.error(e);
-    alert('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + e.message);
+    showAppError(friendlyError(e));
   }
 }
 window.addEventListener('load', boot);
